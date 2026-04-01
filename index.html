@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0d9488">
+<title>8-Week Plan</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#16a34a;--green-l:#dcfce7;--green-m:#86efac;
+  --teal:#0d9488;--teal-l:#ccfbf1;--teal-d:#0f766e;
+  --orange:#ea580c;--orange-l:#fff7ed;
+  --blue:#2563eb;--blue-l:#dbeafe;
+  --purple:#7c3aed;--purple-l:#ede9fe;
+  --yellow:#ca8a04;--yellow-l:#fefce8;
+  --pink:#db2777;--pink-l:#fce7f3;
+  --cream:#fdfaf5;--dark:#1c1917;--mid:#57534e;--light:#e7e5e0;
+  --card:#fff;--r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+html{height:100%}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--cream);
+  color:var(--dark);
+  /* iOS Safari: use min-height instead of height:100% + overflow:hidden */
+  min-height:100vh;
+  min-height:-webkit-fill-available;
+  position:relative;
+}
+
+/* ── HEADER (not fixed, flows naturally) ── */
+.hdr{background:linear-gradient(135deg,#0d9488,#16a34a 60%,#86efac);padding-top:env(safe-area-inset-top,0)}
+.hdr-inner{padding:14px 16px 10px;text-align:center}
+.hdr h1{font-family:'Fraunces',serif;font-size:1.25rem;color:#fff;line-height:1.2}
+.hdr p{color:rgba(255,255,255,.82);font-size:.72rem;margin-top:2px}
+.pills{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.pill{background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.3);border-radius:99px;padding:4px 12px;color:#fff;font-size:.72rem;font-weight:500}
+.pill b{font-size:.88rem}
+.prog-wrap{padding:8px 16px 12px}
+.prog-labels{display:flex;justify-content:space-between;font-size:.68rem;color:rgba(255,255,255,.8);margin-bottom:4px}
+.prog-bar{height:5px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden}
+.prog-fill{height:100%;background:#fff;border-radius:99px;transition:width .5s ease}
+
+/* ── BOTTOM NAV (fixed) ── */
+.bnav{
+  position:fixed;bottom:0;left:0;right:0;
+  background:var(--card);
+  border-top:1px solid var(--light);
+  display:flex;
+  padding-bottom:env(safe-area-inset-bottom,0);
+  z-index:300;
+  /* Safari fix: explicit height so content isn't hidden behind it */
+  box-shadow:0 -1px 0 var(--light);
+}
+.bnav-btn{
+  flex:1;border:none;background:none;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:2px;padding:10px 4px 8px;
+  color:var(--mid);font-size:.6rem;font-weight:600;letter-spacing:.03em;
+  cursor:pointer;
+  /* iOS: min tap target */
+  min-height:50px;
+}
+.bnav-btn.on{color:var(--teal)}
+.bnav-icon{font-size:1.2rem;line-height:1}
+
+/* ── MAIN SCROLL WRAPPER ── */
+/* Key iOS fix: don't use flex on body + flex:1 child — use padding-bottom instead */
+.main{
+  padding-bottom:calc(58px + env(safe-area-inset-bottom,0) + 8px);
+}
+
+/* ── PANELS ── */
+.panel{display:none;padding:14px}
+.panel.on{display:block}
+
+/* ── WEEK SELECTOR PILLS ── */
+.week-pills{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:12px;margin-bottom:2px}
+.week-pills::-webkit-scrollbar{display:none}
+.wpill{
+  flex-shrink:0;padding:6px 14px;border-radius:99px;
+  font-size:.75rem;font-weight:600;
+  border:1.5px solid var(--light);background:var(--card);color:var(--mid);
+  cursor:pointer;min-height:36px;
+}
+.wpill.on{background:var(--teal);border-color:var(--teal);color:#fff}
+
+/* ── WEEK HEADER ── */
+.week-hdr{display:flex;align-items:center;gap:10px;background:var(--teal-l);border:1.5px solid var(--teal);border-radius:var(--r);padding:12px 14px;margin-bottom:12px;flex-wrap:wrap}
+.wbadge{background:var(--teal);color:#fff;border-radius:99px;padding:3px 12px;font-size:.7rem;font-weight:700;flex-shrink:0}
+.wfocus{font-family:'Fraunces',serif;font-size:.9rem;color:var(--teal);flex:1;min-width:80px}
+.wdots{display:flex;gap:3px;flex-shrink:0}
+.wdot{width:8px;height:8px;border-radius:50%;background:var(--light)}
+.wdot.on{background:var(--green)}
+.deload .week-hdr{background:var(--orange-l);border-color:var(--orange)}
+.deload .wbadge{background:var(--orange)}
+.deload .wfocus{color:var(--orange)}
+
+/* ── DAY CARD ── */
+.dcard{background:var(--card);border:1.5px solid var(--light);border-radius:var(--r);margin-bottom:10px;overflow:hidden}
+.dcard.done{border-color:var(--green-m);background:#f0fdf4}
+/* The toggle button IS the header — full width, no onclick on div */
+.dhdr{
+  width:100%;display:flex;align-items:center;gap:10px;
+  padding:14px;cursor:pointer;text-align:left;
+  background:none;border:none;font-family:inherit;color:inherit;
+  min-height:58px;
+}
+.dname{font-weight:700;font-size:.85rem;min-width:78px;flex-shrink:0}
+.dbadge{font-size:.68rem;font-weight:600;padding:4px 9px;border-radius:99px;flex:1;line-height:1.4;text-align:left}
+.b-easy{background:var(--green-l);color:var(--green)}
+.b-tempo{background:var(--yellow-l);color:var(--yellow)}
+.b-long{background:var(--blue-l);color:var(--blue)}
+.b-strength{background:var(--purple-l);color:var(--purple)}
+.b-walk{background:var(--pink-l);color:var(--pink)}
+.b-rest{background:var(--light);color:var(--mid)}
+.chk{
+  width:32px;height:32px;border-radius:50%;
+  border:2px solid var(--light);background:var(--card);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;font-size:.95rem;font-family:inherit;
+  transition:all .18s;
+}
+.chk.on{background:var(--green);border-color:var(--green);color:#fff}
+.xicon{font-size:.72rem;color:var(--mid);margin-left:2px;flex-shrink:0;transition:transform .2s}
+.xicon.open{transform:rotate(180deg)}
+
+/* ── DAY BODY ── */
+.dbody{display:none;border-top:1px solid var(--light)}
+.dbody.open{display:block}
+.dsec{padding:12px 14px;border-bottom:1px solid var(--light)}
+.dsec:last-child{border-bottom:none}
+.dlabel{font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--mid);margin-bottom:8px}
+.ditem{display:flex;align-items:flex-start;gap:7px;font-size:.82rem;color:var(--dark);margin-bottom:5px;line-height:1.45}
+.ditem::before{content:'→';color:var(--teal);font-weight:700;flex-shrink:0;margin-top:1px}
+
+/* ── EXERCISE ROWS ── */
+.exrow{display:flex;align-items:stretch;background:var(--cream);border-radius:10px;margin-bottom:8px;overflow:hidden}
+.exmain{flex:1;padding:10px 12px}
+.exname{font-size:.85rem;font-weight:600;color:var(--dark)}
+.exmeta{font-size:.7rem;color:var(--mid);margin-top:2px}
+.exsets{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.setbtn{
+  display:flex;align-items:center;gap:4px;
+  background:var(--card);border:1.5px solid var(--light);border-radius:8px;
+  padding:7px 11px;cursor:pointer;
+  font-size:.75rem;font-weight:600;color:var(--mid);
+  font-family:inherit;min-height:38px;
+  transition:all .15s;
+}
+.setbtn.done{background:var(--green-l);border-color:var(--green);color:var(--green)}
+.setlbl{font-size:.62rem;text-transform:uppercase;letter-spacing:.04em}
+.howbtn{
+  padding:10px 12px;color:var(--teal);
+  font-size:.7rem;font-weight:600;cursor:pointer;
+  border-left:1px solid var(--light);flex-shrink:0;
+  background:none;border-top:none;border-right:none;border-bottom:none;
+  font-family:inherit;align-self:stretch;
+  display:flex;align-items:center;
+}
+
+/* ── REST TIMER ── */
+.rtimer{
+  background:var(--teal);border-radius:10px;
+  padding:10px 14px;margin-top:8px;
+  display:none;align-items:center;gap:12px;
+}
+.rtimer.show{display:flex}
+.tcircle{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;flex-direction:column;flex-shrink:0}
+.tsecs{font-size:1rem;font-weight:700;color:#fff;line-height:1}
+.tlbl{font-size:.48rem;color:rgba(255,255,255,.8);text-transform:uppercase;letter-spacing:.05em}
+.tmsg{flex:1;font-size:.78rem;color:#fff}
+.tskip{background:rgba(255,255,255,.2);border:none;border-radius:99px;padding:5px 12px;color:#fff;font-size:.7rem;font-weight:600;cursor:pointer;font-family:inherit}
+
+/* ── TODAY CARDS ── */
+.tcard{background:var(--card);border:1.5px solid var(--light);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.tcard-t{font-family:'Fraunces',serif;font-size:1rem;color:var(--dark);margin-bottom:3px}
+.tcard-s{font-size:.75rem;color:var(--mid);margin-bottom:12px}
+.tdate{font-size:.68rem;color:var(--mid);font-weight:600;text-transform:uppercase;letter-spacing:.07em;margin-bottom:12px}
+
+/* ── MACROS ── */
+.macros{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+.macro{border-radius:10px;padding:8px 4px;text-align:center}
+.macro .v{font-family:'Fraunces',serif;font-size:1.05rem;font-weight:700;display:block}
+.macro .l{font-size:.55rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--mid)}
+.mc{background:var(--teal-l)}.mc .v{color:var(--teal)}
+.mp{background:var(--green-l)}.mp .v{color:var(--green)}
+.mb{background:var(--blue-l)}.mb .v{color:var(--blue)}
+.mf{background:var(--yellow-l)}.mf .v{color:var(--yellow)}
+
+/* ── FOOD DONE BTN ── */
+.fdone{
+  width:100%;padding:13px;border-radius:10px;
+  border:1.5px solid var(--light);background:var(--cream);
+  font-size:.85rem;font-weight:600;color:var(--mid);
+  cursor:pointer;font-family:inherit;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  margin-top:12px;transition:all .2s;
+}
+.fdone.on{background:var(--green-l);border-color:var(--green);color:var(--green)}
+
+/* ── NUTRITION PANEL ── */
+.nut-intro{background:var(--teal-l);border:1.5px solid var(--teal);border-radius:var(--r);padding:12px 14px;margin-bottom:12px}
+.ni-t{font-family:'Fraunces',serif;font-size:.95rem;color:var(--teal);margin-bottom:2px}
+.ni-s{font-size:.72rem;color:var(--teal-d)}
+.ncard{background:var(--card);border:1.5px solid var(--light);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.nt{font-family:'Fraunces',serif;font-size:1rem;margin-bottom:2px}
+.ns{font-size:.72rem;color:var(--mid);margin-bottom:12px;line-height:1.4}
+.mealt{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mid);margin:10px 0 6px}
+.mitem{display:flex;justify-content:space-between;align-items:flex-start;padding:8px 10px;border-radius:10px;margin-bottom:5px;gap:8px;background:var(--cream)}
+.mn{font-size:.82rem;font-weight:500}
+.mnote{font-size:.68rem;color:var(--mid);margin-top:2px}
+.mcal{font-size:.7rem;color:var(--mid);white-space:nowrap;flex-shrink:0}
+.tip{background:var(--orange-l);border-left:3px solid var(--orange);border-radius:0 8px 8px 0;padding:9px 12px;margin-top:10px;font-size:.78rem;color:var(--orange);line-height:1.5}
+
+/* ── GUIDE PANEL ── */
+.gcard{background:var(--card);border:1.5px solid var(--light);border-radius:var(--r);padding:16px;margin-bottom:10px}
+.gcard h3{font-family:'Fraunces',serif;font-size:.9rem;margin-bottom:10px}
+.gi{display:flex;gap:8px;font-size:.82rem;margin-bottom:6px;line-height:1.45}
+.gdot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:5px}
+
+/* ── MODAL (bottom sheet) ── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;display:none;align-items:flex-end}
+.overlay.show{display:flex}
+.sheet{background:var(--card);border-radius:20px 20px 0 0;width:100%;max-height:82vh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:max(env(safe-area-inset-bottom,0),20px)}
+.shandle{width:36px;height:4px;background:var(--light);border-radius:99px;margin:10px auto 0}
+.shdr{padding:14px 18px 12px;border-bottom:1px solid var(--light);display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.stitle{font-family:'Fraunces',serif;font-size:1.05rem;color:var(--dark)}
+.sclose{width:32px;height:32px;border-radius:50%;background:var(--light);border:none;font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:inherit}
+.sbody{padding:16px 18px}
+.mtag{display:inline-block;background:var(--purple-l);color:var(--purple);border-radius:99px;padding:3px 10px;font-size:.7rem;font-weight:600;margin:2px}
+.gsteps{margin:12px 0 14px}
+.gstep{display:flex;gap:10px;margin-bottom:10px;align-items:flex-start}
+.snum{width:22px;height:22px;border-radius:50%;background:var(--teal);color:#fff;font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.stxt{font-size:.85rem;color:var(--dark);line-height:1.45}
+.mbox{background:var(--orange-l);border-left:3px solid var(--orange);border-radius:0 8px 8px 0;padding:10px 12px;font-size:.8rem;color:var(--orange);line-height:1.5}
+
+/* ── EMPTY / CELEBRATE ── */
+.empty{text-align:center;padding:40px 20px;color:var(--mid);font-size:.88rem;line-height:1.6}
+.celeb{text-align:center;padding:28px 16px}
+.celeb-e{font-size:3rem;display:block;animation:bop .5s ease infinite alternate}
+@keyframes bop{from{transform:translateY(0)}to{transform:translateY(-8px)}}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-inner">
+    <h1>8-Week Journey 🌿</h1>
+    <p>Run stronger · Build muscle · Eat well</p>
+    <div class="pills">
+      <div class="pill">Week <b id="S_wk">1</b> of 8</div>
+      <div class="pill"><b id="S_days">0</b> days done</div>
+      <div class="pill">Goal <b>10K</b></div>
+    </div>
+  </div>
+  <div class="prog-wrap">
+    <div class="prog-labels"><span>Overall progress</span><span id="S_pct">0%</span></div>
+    <div class="prog-bar"><div class="prog-fill" id="S_fill" style="width:0%"></div></div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="panel on" id="P_today">
+    <div class="tdate" id="T_date"></div>
+    <div id="T_body"></div>
+  </div>
+  <div class="panel" id="P_weeks">
+    <div class="week-pills" id="W_pills"></div>
+    <div id="W_body"></div>
+  </div>
+  <div class="panel" id="P_food" id="F_body"></div>
+  <div class="panel" id="P_guide" id="G_body"></div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bnav">
+  <button class="bnav-btn on" id="N_today" onclick="go('today')"><span class="bnav-icon">☀️</span>Today</button>
+  <button class="bnav-btn" id="N_weeks" onclick="go('weeks')"><span class="bnav-icon">📅</span>Weeks</button>
+  <button class="bnav-btn" id="N_food" onclick="go('food')"><span class="bnav-icon">🥗</span>Food</button>
+  <button class="bnav-btn" id="N_guide" onclick="go('guide')"><span class="bnav-icon">📖</span>Guide</button>
+</div>
+
+<!-- MODAL -->
+<div class="overlay" id="MOD" ontouchstart="">
+  <div class="sheet" id="SHEET">
+    <div class="shandle"></div>
+    <div class="shdr">
+      <div class="stitle" id="M_title"></div>
+      <button class="sclose" id="M_close">✕</button>
+    </div>
+    <div class="sbody" id="M_body"></div>
+  </div>
+</div>
+
+<script>
+/* ── EXERCISES ── */
+const EX={
+  "Squats":{muscles:["Quads","Glutes","Core"],steps:["Stand feet shoulder-width apart, toes slightly out","Push hips back and bend knees — like sitting into a chair","Lower until thighs are parallel to the floor","Drive through heels to stand back up","Keep chest tall, don't let knees cave inward"],mistake:"Don't let heels lift off the ground. Stand a bit wider if they do."},
+  "Push-ups":{muscles:["Chest","Shoulders","Triceps","Core"],steps:["Start in plank — hands slightly wider than shoulders","Keep body in straight line from head to heels (or knees)","Lower chest toward floor, elbows at ~45° angle","Push back up without letting hips sag","Breathe in going down, out pushing up"],mistake:"Don't let hips drop or pike up. Keep that straight plank line."},
+  "Glute Bridges":{muscles:["Glutes","Hamstrings","Lower back"],steps:["Lie on back, knees bent, feet flat on floor hip-width apart","Press feet into floor and squeeze glutes","Lift hips until body forms a straight line knees to shoulders","Hold 1 second at top, then lower slowly","Keep core tight throughout"],mistake:"Don't arch your lower back at top. Squeeze glutes, don't push with your back."},
+  "Plank":{muscles:["Core","Shoulders","Glutes"],steps:["Start face down, forearms on floor, elbows under shoulders","Lift hips so body forms a straight line","Squeeze abs and glutes, breathe normally","Keep hips level — don't let them sag or rise","Hold for the prescribed time"],mistake:"Don't hold your breath. Breathe steadily throughout."},
+  "Reverse Lunges":{muscles:["Quads","Glutes","Balance"],steps:["Stand tall, feet hip-width apart","Step one foot back and lower your back knee toward the floor","Front thigh should be roughly parallel to the floor","Front knee stays above ankle","Push through the front heel to return to standing"],mistake:"Don't let the front knee cave inward. Keep it tracking over your second toe."},
+  "Superman hold":{muscles:["Lower back","Glutes","Shoulders"],steps:["Lie face down with arms extended overhead","Simultaneously lift arms, chest, and legs off the floor","Squeeze glutes and back at the top","Hold briefly, then lower with control","Keep neck neutral — look at the floor"],mistake:"Don't jerk up. Controlled lift — think 'squeeze and float'."},
+  "Single-leg Glute Bridges":{muscles:["Glutes","Hamstrings","Core stability"],steps:["Lie on back, knees bent, feet flat on floor","Lift one leg straight up toward the ceiling","Press the grounded foot into the floor, lift hips up","Hold 1 sec at top, squeezing glute of the working leg","Lower slowly and repeat, then switch legs"],mistake:"Don't let your hips twist. Keep them level throughout."},
+  "Dead Bug":{muscles:["Core","Lower abs","Spine stability"],steps:["Lie on back, arms pointing straight up to ceiling","Bring knees to 90° (tabletop position)","Slowly lower opposite arm and leg toward the floor","Keep lower back pressed flat into the floor","Return to start and switch sides — one rep"],mistake:"If lower back arches, you've gone too far. Move in a smaller range."},
+  "Jump Squats":{muscles:["Quads","Glutes","Calves","Power"],steps:["Stand feet shoulder-width apart","Lower into a squat","Explode upward — jump as high as comfortable","Land softly with bent knees to absorb impact","Immediately lower into squat for next rep"],mistake:"Don't land with straight legs — always bend knees on landing."},
+  "Hip Thrusts":{muscles:["Glutes","Hamstrings","Core"],steps:["Sit on floor with upper back against a couch or bed","Feet flat on floor, knees bent at 90°","Drive hips up by squeezing glutes hard","At top: shoulders, hips, knees in a straight line","Lower slowly and repeat"],mistake:"Don't let ribs flare. Keep core tight and chin tucked slightly."},
+  "Plank + Shoulder Tap":{muscles:["Core","Shoulders","Anti-rotation"],steps:["Start in a high plank — hands under shoulders","Tap one hand to the opposite shoulder","Return to floor and tap the other side","Keep hips as still as possible","Go slow — this is about control not speed"],mistake:"Don't let hips sway side to side. Widen feet if needed."},
+  "Lateral Lunges":{muscles:["Inner thighs","Glutes","Quads"],steps:["Stand with feet together","Step one foot wide out to the side","Bend that knee and push hips back — other leg stays straight","Push off the bent leg to return","Alternate sides or complete all reps one side then switch"],mistake:"Don't let the bent knee go past your toes. Keep chest up."},
+  "Bird Dog":{muscles:["Core","Lower back","Balance"],steps:["Start on all fours — hands under shoulders, knees under hips","Extend opposite arm and leg at the same time","Keep back flat — like balancing a glass of water on it","Hold 2 seconds at extension, then slowly return","Alternate sides each rep"],mistake:"Don't rotate your hips when extending. Keep them square to the floor."},
+  "Side Plank":{muscles:["Obliques","Core","Shoulder stability"],steps:["Lie on side, forearm on floor, elbow under shoulder","Stack feet or stagger them for balance","Lift hips off floor — body forms a diagonal line","Hold without letting hips drop","Switch sides after each set"],mistake:"Don't let hips sag toward the floor. Keep lifting throughout."},
+  "Curtsy Lunges":{muscles:["Glutes","Inner thighs","Quads"],steps:["Stand with feet hip-width apart","Step one foot behind and across the other (curtsy)","Lower your back knee toward the floor","Keep front knee over ankle","Push back up and switch sides"],mistake:"Don't lean forward. Keep torso upright throughout."},
+  "Mountain Climbers":{muscles:["Core","Cardio","Shoulders"],steps:["Start in a high plank — hands under shoulders","Drive one knee toward your chest","Quickly switch legs — like running in plank position","Keep hips level throughout","Breathe rhythmically"],mistake:"Don't let hips rise. Keep the plank position the whole time."},
+  "Squat Pulses":{muscles:["Quads","Glutes","Endurance"],steps:["Lower into a squat and hold at the bottom","Do small pulses up and down — only a few inches","Keep tension in legs the entire time","Don't fully stand up between pulses","Feel the burn — that's the point"],mistake:"Don't bounce for speed. Slow controlled pulses are more effective."},
+  "Decline Push-ups":{muscles:["Upper chest","Shoulders","Triceps"],steps:["Place feet up on a chair or elevated surface","Hands on floor, shoulder-width apart","Lower chest toward floor keeping body straight","Push back up to start","The elevation shifts more work to upper chest"],mistake:"Don't let hips sag. Keep that straight plank line."},
+  "Alternating Lunges":{muscles:["Quads","Glutes","Balance"],steps:["Stand tall, feet hip-width apart","Step one foot forward, lower back knee toward floor","Push back to start","Step the other foot forward — alternate each rep","Keep torso upright, core engaged"],mistake:"Don't let front knee push past toes. Step far enough forward."},
+  "Lunges":{muscles:["Quads","Glutes","Balance"],steps:["Stand tall, feet hip-width apart","Step one foot forward, lower back knee toward floor","Push back to start","Step the other foot forward","Keep torso upright, core engaged"],mistake:"Don't let front knee push past toes."}
+};
+
+/* ── WEEKS ── */
+const WKS=[
+  {l:"W1",f:"Build the habit. Easy pace only.",d:false,days:[
+    {n:"Monday",t:"easy",b:"Easy Run 2.5km",run:["Run 2.5km at conversational pace — you should be able to talk","If breathless, slow down or walk briefly","Total time: ~18–22 min"],wu:["Leg swings 30s each leg","Ankle circles 10 each foot","High knees slow march 30s","Calf raises 15 reps","Bodyweight squats 8 reps"],cd:["Calf stretch 25s","Quad stretch 25s","Hamstring stretch 25s"]},
+    {n:"Tuesday",t:"strength",b:"Strength 25 min",s:3,r:45,ex:["Squats — 3×12","Push-ups — 3×8","Glute Bridges — 3×15","Plank — 3×25 sec","Reverse Lunges — 3×10 each leg","Superman hold — 3×12"]},
+    {n:"Wednesday",t:"walk",b:"Walk 20 min",run:["Easy 20-min walk — active recovery, no pressure"]},
+    {n:"Thursday",t:"easy",b:"Easy Run 3km",run:["3km easy. Same pace as Monday.","Focus on breathing — in through nose, out through mouth","Total time: ~22–27 min"],wu:["Leg swings","Ankle circles","High knees","Calf raises","Squats"],cd:["Calf stretch","Quad stretch","Hip flexor lunge","Hamstring stretch"]},
+    {n:"Friday",t:"strength",b:"Strength 25 min",s:3,r:45,ex:["Squats — 3×12","Push-ups — 3×8","Glute Bridges — 3×15","Plank — 3×25 sec","Reverse Lunges — 3×10","Superman hold — 3×12"]},
+    {n:"Saturday",t:"long",b:"Long Run 3.5km",run:["3.5km easy pace — comfortable, not hard","Walk 1–2 min if needed, then continue"],wu:["Full warm-up before this one"],cd:["Full cool-down — take your time"]},
+    {n:"Sunday",t:"rest",b:"Rest Day",run:["Complete rest or gentle stretching","Let your body absorb the week's work"]}
+  ]},
+  {l:"W2",f:"Slight distance increase. Listen to body.",d:false,days:[
+    {n:"Monday",t:"easy",b:"Easy Run 3km",run:["3km easy run","Notice if legs feel more comfortable than Week 1"],wu:["Full warm-up"],cd:["Full cool-down"]},
+    {n:"Tuesday",t:"strength",b:"Strength 25 min",s:3,r:45,ex:["Squats — 3×12","Push-ups — 3×8","Glute Bridges — 3×15","Plank — 3×25 sec","Reverse Lunges — 3×10","Superman hold — 3×12"]},
+    {n:"Wednesday",t:"walk",b:"Walk 20 min",run:["Active recovery walk — 20 min"]},
+    {n:"Thursday",t:"easy",b:"Easy Run 3.5km",run:["3.5km easy — slightly longer than Monday","Still conversational pace"],wu:["Full warm-up"],cd:["Full cool-down"]},
+    {n:"Friday",t:"strength",b:"Strength 30 min",s:3,r:45,ex:["Squats — 3×15","Push-ups — 3×10","Glute Bridges — 3×15","Plank — 3×30 sec","Alternating Lunges — 3×10","Superman hold — 3×12"]},
+    {n:"Saturday",t:"long",b:"Long Run 4km",run:["4km easy — you're already past 3.4km!"],wu:["Full warm-up"],cd:["Full cool-down + shin check: any pain?"]},
+    {n:"Sunday",t:"rest",b:"Rest Day",run:["Rest. You earned it."]}
+  ]},
+  {l:"W3",f:"First tempo intro — short & controlled.",d:false,days:[
+    {n:"Monday",t:"easy",b:"Easy Run 3km",run:["3km easy recovery run"],wu:["Full warm-up"],cd:["Full cool-down"]},
+    {n:"Tuesday",t:"strength",b:"Strength 30 min",s:3,r:45,ex:["Squats — 3×15","Push-ups — 3×10","Single-leg Glute Bridges — 3×12","Plank — 3×35 sec","Alternating Lunges — 3×12","Dead Bug — 3×10"]},
+    {n:"Wednesday",t:"walk",b:"Walk 20 min",run:["Active recovery walk"]},
+    {n:"Thursday",t:"tempo",b:"Tempo Run 2km",run:["5 min easy jog first","Run 2km comfortably hard — 3-4 words, not full sentences","Cool down with 3 min easy walk","This will feel harder — that's correct!"],wu:["Full warm-up + 5 min easy jog"],cd:["3 min walk + stretches"]},
+    {n:"Friday",t:"strength",b:"Strength 30 min",s:3,r:45,ex:["Squats — 3×15","Push-ups — 3×10","Single-leg Glute Bridges — 3×12","Plank — 3×35 sec","Alternating Lunges — 3×12","Dead Bug — 3×10"]},
+    {n:"Saturday",t:"long",b:"Long Run 4.5km",run:["4.5km — EASY pace","After tempo day this must feel slow","Run by feel — slow down if tired"],wu:["Full warm-up"],cd:["Full cool-down"]},
+    {n:"Sunday",t:"rest",b:"Rest Day",run:["Rest completely"]}
+  ]},
+  {l:"W4",f:"Deload — let your body recover.",d:true,days:[
+    {n:"Monday",t:"easy",b:"Easy Run 3km",run:["Easy 3km — very relaxed","Should feel almost too easy — that's the point"]},
+    {n:"Tuesday",t:"strength",b:"Strength 25 min",s:3,r:45,ex:["Squats — 3×12","Push-ups — 3×8","Glute Bridges — 3×12","Plank — 3×30 sec","Lunges — 3×10","Superman hold — 3×10"]},
+    {n:"Wednesday",t:"walk",b:"Walk 20 min",run:["Easy walk — deload week"]},
+    {n:"Thursday",t:"easy",b:"Easy Run 3km",run:["Easy 3km. Keep it light.","Focus on form: shoulders relaxed, arms at 90°"]},
+    {n:"Friday",t:"strength",b:"Strength 20 min",s:2,r:45,ex:["Squats — 2×12","Push-ups — 2×10","Glute Bridges — 2×15","Plank — 2×30 sec","Lunges — 2×10"]},
+    {n:"Saturday",t:"long",b:"Long Run 4km",run:["Only 4km — intentionally lighter","Your body is rebuilding. Trust the process."]},
+    {n:"Sunday",t:"rest",b:"Rest Day",run:["Rest. Week 5 picks up again!"]}
+  ]},
+  {l:"W5",f:"Hit your first 5km long run!",d:false,days:[
+    {n:"Monday",t:"easy",b:"Easy Run 3.5km",run:["3.5km easy — feel refreshed after deload week"],wu:["Full warm-up"],cd:["Full cool-down"]},
+    {n:"Tuesday",t:"strength",b:"Strength 30 min",s:3,r:45,ex:["Jump Squats — 3×10","Push-ups — 3×12","Hip Thrusts — 3×15","Plank + Shoulder Tap — 3×20","Lateral Lunges — 3×10 each","Bird Dog — 3×12"]},
+    {n:"Wednesday",t:"walk",b:"Walk 20 min",run:["Active recovery walk"]},
+    {n:"Thursday",t:"tempo",b:"Tempo Run 2.5km",run:["5 min easy warm-up jog","2.5km tempo — comfortably hard","3 min cool-down walk","Longer than W3 tempo — you're ready!"],wu:["Full warm-up + 5 min jog"],cd:["Walk + stretches"]},
+    {n:"Friday",t:"strength",b:"Strength 30 min",s:3,r:45,ex:["Jump Squats — 3×10","Push-ups — 3×12","Hip Thrusts — 3×15","Plank + Shoulder Tap — 3×20","Lateral Lunges — 3×10","Bird Dog — 3×12"]},
+    {n:"Saturday",t:"long",b:"Long Run 5km 🎉",run:["YOUR FIRST 5KM LONG RUN!","Go easy — this is a milestone, not a race","Take a photo, celebrate this one 🎉"],wu:["Full warm-up"],cd:["Full cool-down + celebrate!"]},
+    {n:"Sunday",t:"rest",b:"Rest Day",run:["Rest. You ran 5km!"]}
+  ]},
+  {l:"W6",f:"Push past 5K. Strength increases.",d:false,days:[
+    {n:"Monday",t:"easy",b:"Easy Run 4km",run:["4km easy run"],wu:["Full warm-up"],cd:["Full cool-down"]},
+    {n:"Tuesday",t:"strength",b:"Strength 35 min",s:3,r:45,ex:["Jump Squats — 3×12","Push-ups — 3×12","Hip Thrusts — 4×15","Side Plank — 3×25 sec each","Curtsy Lunges — 3×10 each","Mountain Climbers — 3×20"]},
+    {n:"Wednesday",t:"walk",b:"Walk 20 min",run:["Active recovery walk"]},
+    {n:"Thursday",t:"tempo",b:"Tempo Run 3km",run:["5 min easy jog","3km tempo run","5 min cool-down walk","Longest tempo yet!"],wu:["Full warm-up + 5 min jog"],cd:["Full cool-down"]},
+    {n:"Friday",t:"strength",b:"Strength 30 min",s:3,r:45,ex:["Jump Squats — 3×12","Push-ups — 3×12","Hip Thrusts — 3×15","Side Plank — 3×25 sec","Curtsy Lunges — 3×10","Mountain Climbers — 3×20"]},
+    {n:"Saturday",t:"long",b:"Long Run 6km",run:["6km easy — well past 5K now","You're becoming a runner."],wu:["Full warm-up"],cd:["Full cool-down"]},
+    {n:"Sunday",t:"rest",b:"Rest Day",run:["Rest and recover well"]}
+  ]},
+  {l:"W7",f:"Building toward 10K. Strong week.",d:false,days:[
+    {n:"Monday",t:"easy",b:"Easy Run 4km",run:["4km easy — maintain good form"],wu:["Full warm-up"],cd:["Full cool-down"]},
+    {n:"Tuesday",t:"strength",b:"Strength 35 min",s:3,r:45,ex:["Squat Pulses — 3×15","Decline Push-ups — 3×10","Hip Thrusts — 4×15","Side Plank — 3×30 sec each","Curtsy Lunges — 3×12 each","Mountain Climbers — 3×20"]},
+    {n:"Wednesday",t:"walk",b:"Walk 20 min",run:["Active recovery walk"]},
+    {n:"Thursday",t:"tempo",b:"Tempo Run 3km",run:["5 min easy jog","3km tempo","5 min cool-down","Tempo runs are now proper training runs!"],wu:["Full warm-up + jog"],cd:["Full cool-down"]},
+    {n:"Friday",t:"strength",b:"Strength 35 min",s:3,r:45,ex:["Squat Pulses — 3×15","Decline Push-ups — 3×10","Hip Thrusts — 4×15","Side Plank — 3×30 sec","Curtsy Lunges — 3×12","Mountain Climbers — 3×20"]},
+    {n:"Saturday",t:"long",b:"Long Run 7km",run:["7km! You're in 10K mindset now","Keep it easy — finish strong, not fast"],wu:["Full warm-up"],cd:["Full cool-down — take extra time today"]},
+    {n:"Sunday",t:"rest",b:"Rest Day",run:["Rest. Big week done."]}
+  ]},
+  {l:"W8",f:"Deload + celebrate your transformation!",d:true,days:[
+    {n:"Monday",t:"easy",b:"Easy Run 4km",run:["4km easy — your 'easy' is now what used to be hard!","Reflect on how far you've come"]},
+    {n:"Tuesday",t:"strength",b:"Strength 30 min",s:3,r:45,ex:["Squats — 3×15","Push-ups — 3×12","Hip Thrusts — 3×15","Plank — 3×40 sec","Lunges — 3×12","Mountain Climbers — 2×15"]},
+    {n:"Wednesday",t:"walk",b:"Walk 20 min",run:["Enjoy your walk — look how much fitter you are!"]},
+    {n:"Thursday",t:"easy",b:"Easy Run 3km",run:["Easy 3km — final deload run","Just enjoy it. No pressure."]},
+    {n:"Friday",t:"strength",b:"Strength 25 min",s:2,r:45,ex:["Squats — 2×15","Push-ups — 2×12","Hip Thrusts — 2×15","Plank — 2×40 sec","Lunges — 2×12"]},
+    {n:"Saturday",t:"long",b:"Long Run 8km 🏆",run:["8km — your final long run!","You started at 3.4km. You're now running 8km.","You are a runner. 10K is right around the corner. 🏆"],wu:["Full warm-up — give it the respect it deserves"],cd:["Full cool-down + massive celebration!"]},
+    {n:"Sunday",t:"rest",b:"Rest Day 🎉",run:["REST AND CELEBRATE!","You completed the 8-week plan!","Next: sign up for a 10K race! 🎉"]}
+  ]}
+];
+
+const NUT=[
+  {w:"Weeks 1–2",k:1450,p:90,c:165,f:45,note:"Gentle deficit for fat loss. High protein to protect muscle. Enough carbs to fuel your runs.",
+    meals:{breakfast:[{n:"Oats with banana + 1 boiled egg",cal:"~290 kcal",note:"Add a small handful of peanuts for healthy fat"}],lunch:[{n:"Big salad: cucumber, tomato, chickpeas + 2 tbsp curd",cal:"~280 kcal",note:"Chickpeas = great plant protein"}],snack:[{n:"Roasted chana or 1 small apple",cal:"~100 kcal",note:"Eat 30 min before evening run"}],dinner:[{n:"Dal (1 cup) + 1 roti or small rice bowl + sabzi",cal:"~480 kcal",note:"Dal is perfect — protein + carbs. Keep roti to 1."}],extra:[{n:"Warm haldi milk (low-fat)",cal:"~90 kcal",note:"Helps recovery and sleep"}]},
+    tip:"On rest days, skip the pre-run snack. On long run days, add ½ roti extra at dinner."},
+  {w:"Weeks 3–4",k:1480,p:95,c:170,f:46,note:"Tempo runs start — slightly more protein to support muscle building during fat loss.",
+    meals:{breakfast:[{n:"Poha (small bowl) with peas + 2 boiled eggs",cal:"~310 kcal",note:"Poha = great pre-workout carbs"}],lunch:[{n:"Salad with grilled paneer (60g) or 1 boiled egg",cal:"~300 kcal",note:"Keep paneer portion small — it's calorie-dense"}],snack:[{n:"Small bowl of low-fat curd with berries",cal:"~110 kcal",note:"Probiotic + protein combo"}],dinner:[{n:"Rajma or chole (small bowl) + 1 roti + salad",cal:"~480 kcal",note:"Legumes = protein + iron"}],extra:[{n:"Haldi milk or 5 almonds",cal:"~90 kcal",note:""}]},
+    tip:"On tempo days (Thursday), have your snack 30 min before. Don't run on empty."},
+  {w:"Weeks 5–6",k:1520,p:100,c:178,f:48,note:"Running 5–6km now. Small calorie bump to fuel training while keeping fat loss deficit.",
+    meals:{breakfast:[{n:"2 egg toast (whole wheat, 1 slice) + curd",cal:"~330 kcal",note:"Simple, quick, high protein"}],lunch:[{n:"Salad with boiled egg + sprouts + 1 tsp olive oil",cal:"~310 kcal",note:"Sprouts add iron and protein cheaply"}],snack:[{n:"Banana + small cup of low-fat curd",cal:"~130 kcal",note:"Perfect pre-long-run fuel on Saturday"}],dinner:[{n:"Palak dal or moong dal + 1 roti + sabzi",cal:"~500 kcal",note:"Palak = iron. Critical for female runners."}],extra:[{n:"Haldi milk (low-fat)",cal:"~90 kcal",note:""}]},
+    tip:"Friday before 5km long run — eat a proper dinner with dal + rice (½ cup). That carb store helps."},
+  {w:"Weeks 7–8",k:1550,p:105,c:182,f:50,note:"Peak training — 7–8km runs. Highest intake of plan. Still a deficit, but enough to fuel hard work.",
+    meals:{breakfast:[{n:"Oats (½ cup dry) with nuts + 2 egg whites",cal:"~350 kcal",note:"Biggest breakfast of the plan"}],lunch:[{n:"Salad + chickpeas (½ cup) + small rice (¼ cup dry)",cal:"~340 kcal",note:"Carbs at lunch fuel Saturday's long run"}],snack:[{n:"Peanut butter (1 tsp) on rice cake + banana",cal:"~150 kcal",note:"Healthy fat + carbs combo"}],dinner:[{n:"Chicken (100g) or paneer (80g) + 1 roti + salad",cal:"~520 kcal",note:"Highest protein dinner of the plan"}],extra:[{n:"Haldi milk or low-fat curd",cal:"~95 kcal",note:""}]},
+    tip:"Friday before 8km run: dal + rice dinner. Hydrate well all day before. You've got this."}
+];
+
+/* ── STATE ── */
+let done=JSON.parse(localStorage.getItem('f8_done')||'{}');
+let sets=JSON.parse(localStorage.getItem('f8_sets')||'{}');
+let food=JSON.parse(localStorage.getItem('f8_food')||'{}');
+let panel='today';
+let wki=0;
+let tid=null,tsecs=0;
+
+function sv(){localStorage.setItem('f8_done',JSON.stringify(done));localStorage.setItem('f8_sets',JSON.stringify(sets));localStorage.setItem('f8_food',JSON.stringify(food))}
+function isdone(w,d){return!!done[w+'-'+d]}
+function togdone(w,d){done[w+'-'+d]=!done[w+'-'+d];sv();ra()}
+function total(){return WKS.reduce((a,w)=>a+w.days.length,0)}
+function cnt(){return Object.values(done).filter(Boolean).length}
+function bclass(t){return{easy:'b-easy',tempo:'b-tempo',long:'b-long',strength:'b-strength',walk:'b-walk',rest:'b-rest'}[t]||'b-rest'}
+function tkey(){return new Date().toISOString().slice(0,10)}
+function togfood(){food[tkey()]=!food[tkey()];sv();renderToday()}
+
+/* ── EXERCISE PARSE ── */
+function pex(s){
+  const m=s.match(/^(.+?)\s*[–—-]\s*(\d+)×(\d+)(\s*sec)?/);
+  if(!m)return{name:s,sets:3,reps:12,sec:false};
+  return{name:m[1].trim(),sets:+m[2],reps:+m[3],sec:!!m[4]};
+}
+function findex(name){
+  for(const k of Object.keys(EX)){
+    if(name.toLowerCase().includes(k.toLowerCase())||k.toLowerCase().includes(name.toLowerCase()))return k;
+  }return null;
+}
+
+/* ── TIMER ── */
+function starttimer(secs,tid2){
+  if(tid)clearInterval(tid);
+  tsecs=secs;
+  const el=document.getElementById(tid2);
+  if(!el)return;
+  el.classList.add('show');
+  el.querySelector('.tsecs').textContent=tsecs;
+  tid=setInterval(()=>{
+    tsecs--;
+    const el2=document.getElementById(tid2);
+    if(el2)el2.querySelector('.tsecs').textContent=tsecs;
+    if(tsecs<=0){clearInterval(tid);tid=null;if(el2)el2.classList.remove('show')}
+  },1000);
+}
+function skiptimer(tid2){
+  if(tid){clearInterval(tid);tid=null}
+  const el=document.getElementById(tid2);
+  if(el)el.classList.remove('show');
+}
+
+/* ── MARK SET ── */
+function markset(key,sn,total,rest,trid){
+  const cur=sets[key]||0;
+  sets[key]=sn>cur?sn:sn-1;
+  sv();
+  if(sets[key]===sn&&sn<total)starttimer(rest,trid);
+  // re-render just the set buttons
+  for(let i=1;i<=total;i++){
+    const btn=document.getElementById('sb-'+key+'-'+i);
+    if(btn){
+      const d=sets[key]>=i;
+      btn.className='setbtn'+(d?' done':'');
+      btn.innerHTML=`<span class="setlbl">Set ${i}</span>${d?'✓':'○'}`;
+    }
+  }
+}
+
+/* ── EXERCISE BLOCK ── */
+function renderEx(exArr,ns,rest,wi,di){
+  let h=`<div class="dlabel">💪 Exercises (${ns} rounds · ${rest}s rest between sets)</div>`;
+  exArr.forEach((es,ei)=>{
+    const e=pex(es);
+    const trid=`tr-${wi}-${di}-${ei}`;
+    const skey=`${wi}-${di}-${ei}`;
+    const exkey=findex(e.name);
+    h+=`<div class="exrow"><div class="exmain">
+      <div class="exname">${e.name}</div>
+      <div class="exmeta">${e.sets} sets × ${e.reps} ${e.sec?'sec':'reps'}</div>
+      <div class="exsets">`;
+    for(let s=1;s<=e.sets;s++){
+      const sd=(sets[skey]||0)>=s;
+      h+=`<button id="sb-${skey}-${s}" class="setbtn${sd?' done':''}" onclick="markset('${skey}',${s},${e.sets},${rest},'${trid}')"><span class="setlbl">Set ${s}</span>${sd?'✓':'○'}</button>`;
+    }
+    h+=`</div>
+      <div class="rtimer" id="${trid}">
+        <div class="tcircle"><span class="tsecs">45</span><span class="tlbl">rest</span></div>
+        <div class="tmsg">Rest up — next set coming!</div>
+        <button class="tskip" onclick="skiptimer('${trid}')">Skip</button>
+      </div>
+    </div>`;
+    if(exkey)h+=`<button class="howbtn" onclick="openguide('${exkey}')">How?</button>`;
+    h+=`</div>`;
+  });
+  return h;
+}
+
+/* ── DAY BODY ── */
+function renderBody(wi,day,di){
+  let h='';
+  if(day.wu){h+=`<div class="dsec"><div class="dlabel">🔥 Warm-up (3 min)</div>`;day.wu.forEach(x=>h+=`<div class="ditem">${x}</div>`);h+=`</div>`}
+  if(day.run){const lbl=day.t==='walk'?'🚶 Walk':day.t==='rest'?'😴 Rest':'🏃 Run';h+=`<div class="dsec"><div class="dlabel">${lbl}</div>`;day.run.forEach(x=>h+=`<div class="ditem">${x}</div>`);h+=`</div>`}
+  if(day.ex){h+=`<div class="dsec">${renderEx(day.ex,day.s||3,day.r||45,wi,di)}</div>`}
+  if(day.cd){h+=`<div class="dsec"><div class="dlabel">🧊 Cool-down (2 min)</div>`;day.cd.forEach(x=>h+=`<div class="ditem">${x}</div>`);h+=`</div>`}
+  return h;
+}
+
+/* ── WEEK RENDER ── */
+function renderWeek(){
+  const wk=WKS[wki];
+  let h=`<div class="${wk.d?'deload':''}"><div class="week-hdr">
+    <span class="wbadge">${wk.l}</span>
+    <span class="wfocus">${wk.f}</span>
+    <div class="wdots">${wk.days.map((_,di)=>`<span class="wdot${isdone(wki,di)?' on':''}"></span>`).join('')}</div>
+  </div></div>`;
+  wk.days.forEach((day,di)=>{
+    const d=isdone(wki,di);
+    const ok='odb-'+wki+'-'+di;
+    const open=sessionStorage.getItem(ok)==='1';
+    h+=`<div class="dcard${d?' done':''}" id="dc-${wki}-${di}">
+      <button class="dhdr" id="dh-${wki}-${di}" onclick="togday(${wki},${di})">
+        <span class="dname">${day.n}</span>
+        <span class="dbadge ${bclass(day.t)}">${day.b}</span>
+        <span class="xicon${open?' open':''}" id="xi-${wki}-${di}">▾</span>
+      </button>
+      <div class="dbody${open?' open':''}" id="db-${wki}-${di}">
+        ${open?renderBody(wki,day,di):''}
+        ${open?`<div style="padding:0 14px 14px"><button class="chk${d?' on':''}" onclick="togdone(${wki},${di})">${d?'✓ Done':'Mark done'}</button></div>`:''}
+      </div>
+    </div>`;
+  });
+  document.getElementById('W_body').innerHTML=h;
+}
+
+/* ── TODAY RENDER ── */
+function renderToday(){
+  const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const today=days[new Date().getDay()];
+  document.getElementById('T_date').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
+  const dc=cnt();
+  const wi=Math.min(7,Math.floor(dc/7));
+  const wk=WKS[wi];
+  const day=wk.days.find(d=>d.n===today);
+  if(!day){document.getElementById('T_body').innerHTML=`<div class="empty">No session today.<br>Tap <b>Weeks</b> to browse your full plan.</div>`;return}
+  const di=wk.days.indexOf(day);
+  const d=isdone(wi,di);
+  const ni=Math.min(3,Math.floor(wi/2));
+  const n=NUT[ni];
+  const fon=!!food[tkey()];
+  let h=`<div class="tcard">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+      <span class="dbadge ${bclass(day.t)}" style="flex:none">${day.b}</span>
+      <span style="font-size:.68rem;color:var(--mid);flex:1">${wk.l} · ${wk.f}</span>
+    </div>
+    ${renderBody(wi,day,di)}
+    <div style="padding-top:12px">
+      <button class="chk${d?' on':''}" style="width:100%;border-radius:10px;padding:12px" onclick="togdone(${wi},${di})">${d?'✓ Day complete!':'Mark day complete'}</button>
+    </div>
+  </div>
+  <div class="tcard">
+    <div class="tcard-t">Today's food</div>
+    <div class="tcard-s">${n.w} · Goal: 56→52kg</div>
+    <div class="macros">
+      <div class="macro mc"><span class="v">${n.k}</span><span class="l">kcal</span></div>
+      <div class="macro mp"><span class="v">${n.p}g</span><span class="l">protein</span></div>
+      <div class="macro mb"><span class="v">${n.c}g</span><span class="l">carbs</span></div>
+      <div class="macro mf"><span class="v">${n.f}g</span><span class="l">fat</span></div>
+    </div>
+    <div class="tip">${n.tip}</div>
+    <button class="fdone${fon?' on':''}" onclick="togfood()">${fon?'✓ Food on track today':'Food on track today?'}</button>
+  </div>`;
+  document.getElementById('T_body').innerHTML=h;
+}
+
+/* ── FOOD RENDER ── */
+function renderFood(){
+  let h=`<div class="nut-intro"><div class="ni-t">Your nutrition plan</div><div class="ni-s">Goal: 56kg→52kg · 33F · 5ft · Indian home cooking · 1450–1550 kcal/day</div></div>`;
+  NUT.forEach(n=>{
+    h+=`<div class="ncard"><div class="nt">${n.w}</div><div class="ns">${n.note}</div>
+    <div class="macros">
+      <div class="macro mc"><span class="v">${n.k}</span><span class="l">kcal/day</span></div>
+      <div class="macro mp"><span class="v">${n.p}g</span><span class="l">protein</span></div>
+      <div class="macro mb"><span class="v">${n.c}g</span><span class="l">carbs</span></div>
+      <div class="macro mf"><span class="v">${n.f}g</span><span class="l">fat</span></div>
+    </div>`;
+    ['breakfast','lunch','snack','dinner','extra'].forEach(m=>{
+      if(!n.meals[m])return;
+      h+=`<div class="mealt">${m[0].toUpperCase()+m.slice(1)}</div>`;
+      n.meals[m].forEach(x=>h+=`<div class="mitem"><div><div class="mn">${x.n}</div>${x.note?`<div class="mnote">${x.note}</div>`:''}</div><div class="mcal">${x.cal}</div></div>`);
+    });
+    h+=`<div class="tip">💡 ${n.tip}</div></div>`;
+  });
+  document.getElementById('P_food').innerHTML=h;
+}
+
+/* ── GUIDE RENDER ── */
+function renderGuide(){
+  const row=(c,t)=>`<div class="gi"><div class="gdot" style="background:${c}"></div><span>${t}</span></div>`;
+  document.getElementById('P_guide').innerHTML=`
+  <div style="padding:14px">
+  <div class="gcard"><h3>🔥 Before every run — warm-up (3 min)</h3>
+    ${['Leg swings — hold wall, swing each leg front-to-back × 30 sec','Ankle circles — 10 each direction per foot','High knees — slow march, knees to hip height × 30 sec','Calf raises — 15 slow reps (shin splint prevention!)','Bodyweight squats — 8 slow reps'].map(t=>row('#16a34a',t)).join('')}
+  </div>
+  <div class="gcard"><h3>🧊 After every run — cool-down (2 min)</h3>
+    ${['Calf stretch — foot against wall, heel on ground × 25 sec','Quad stretch — stand on one leg, pull foot to glute × 25 sec','Hip flexor lunge — back knee down, push hips forward × 20 sec','Hamstring stretch — reach toward toes × 25 sec'].map(t=>row('#2563eb',t)).join('')}
+  </div>
+  <div class="gcard"><h3>🏃 Run types</h3>
+    ${row('#16a34a','<strong>Easy run</strong>: Can hold full conversation. Should feel almost too slow.')}
+    ${row('#ca8a04','<strong>Tempo run</strong>: Comfortably hard. Can say 3–4 words, not full sentences.')}
+    ${row('#2563eb','<strong>Long run</strong>: Easy pace, longer distance. Conversational the whole time.')}
+  </div>
+  <div class="gcard"><h3>⚠️ Shin pain</h3>
+    ${['3×20 toe taps before and after every run','Slow down — shin pain is almost always a pacing problem','Take 2 rest days if sharp pain. Never run through it.','Aim for midfoot landing, not heel strike'].map(t=>row('#ea580c',t)).join('')}
+  </div>
+  <div class="gcard"><h3>✨ Golden rules</h3>
+    ${["Never increase long run by more than 1km per week","Deload weeks (W4, W8) are not optional — this is when you adapt","Easy runs should feel embarrassingly slow. That's correct.","Consistency beats intensity. Show up even on off days.","Sleep is your best recovery tool. Aim for 7–8 hours."].map(t=>row('#0d9488',t)).join('')}
+  </div>
+  <div class="gcard"><h3>🥗 Fat loss tips</h3>
+    ${['Eat protein at every meal — eggs, dal, paneer, curd, chicken','Keep a gentle deficit — 1450–1550 kcal is sustainable, trust it','Drink 2–2.5L water daily. More on run days.','Poor sleep stalls fat loss even with good diet — prioritise it',"Don't skip meals to compensate for bad days — just get back on track"].map(t=>row('#7c3aed',t)).join('')}
+  </div>
+  </div>`;
+}
+
+/* ── GUIDE MODAL ── */
+function openguide(key){
+  const g=EX[key];if(!g)return;
+  document.getElementById('M_title').textContent=key;
+  let b=`<div style="margin-bottom:14px">${g.muscles.map(m=>`<span class="mtag">${m}</span>`).join('')}</div>`;
+  b+=`<div class="gsteps">`;
+  g.steps.forEach((s,i)=>b+=`<div class="gstep"><div class="snum">${i+1}</div><div class="stxt">${s}</div></div>`);
+  b+=`</div>`;
+  if(g.mistake)b+=`<div class="mbox">⚠️ Common mistake: ${g.mistake}</div>`;
+  document.getElementById('M_body').innerHTML=b;
+  document.getElementById('MOD').classList.add('show');
+}
+document.getElementById('M_close').addEventListener('click',()=>document.getElementById('MOD').classList.remove('show'));
+document.getElementById('MOD').addEventListener('click',e=>{if(e.target===document.getElementById('MOD'))document.getElementById('MOD').classList.remove('show')});
+
+/* ── TOGGLE DAY ── */
+function togday(wi,di){
+  const ok='odb-'+wi+'-'+di;
+  const open=sessionStorage.getItem(ok)==='1';
+  sessionStorage.setItem(ok,open?'0':'1');
+  const body=document.getElementById('db-'+wi+'-'+di);
+  const icon=document.getElementById('xi-'+wi+'-'+di);
+  if(!open){
+    const day=WKS[wi].days[di];
+    const d=isdone(wi,di);
+    body.innerHTML=renderBody(wi,day,di)+`<div style="padding:0 14px 14px"><button class="chk${d?' on':''}" onclick="togdone(${wi},${di})">${d?'✓ Done':'Mark done'}</button></div>`;
+    body.classList.add('open');
+    if(icon)icon.classList.add('open');
+  } else {
+    body.classList.remove('open');
+    if(icon)icon.classList.remove('open');
+  }
+}
+
+/* ── PANEL SWITCH ── */
+function go(p){
+  panel=p;
+  ['today','weeks','food','guide'].forEach(id=>{
+    document.getElementById('P_'+id).classList.toggle('on',id===p);
+    document.getElementById('N_'+id).classList.toggle('on',id===p);
+  });
+  window.scrollTo(0,0);
+  ra();
+}
+
+function swweek(i){wki=i;renderWeek();renderPills()}
+function renderPills(){
+  document.getElementById('W_pills').innerHTML=WKS.map((w,i)=>`<button class="wpill${wki===i?' on':''}" onclick="swweek(${i})">${w.l}</button>`).join('');
+}
+
+/* ── RENDER ALL ── */
+function ra(){
+  const t=total(),c=cnt(),pct=Math.round(c/t*100);
+  document.getElementById('S_wk').textContent=Math.min(8,Math.floor(c/7)+1);
+  document.getElementById('S_days').textContent=c;
+  document.getElementById('S_pct').textContent=pct+'%';
+  document.getElementById('S_fill').style.width=pct+'%';
+  if(panel==='today')renderToday();
+  if(panel==='weeks'){renderPills();renderWeek()}
+  if(panel==='food')renderFood();
+  if(panel==='guide')renderGuide();
+}
+
+ra();
+</script>
+</body>
+</html>
